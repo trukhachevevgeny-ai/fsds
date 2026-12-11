@@ -6,12 +6,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Распаковать
-        run: |
-          unzip -q aios-kit.zip
-          ls -la  # Выведет содержимое корневой папки
+        run: unzip -q aios-kit.zip
       - name: Собрать ISO
-        run: sudo bash aios/build-iso.sh
-      - uses: actions/upload-artifact@v4 # Рекомендуется использовать v4
+        run: |
+          # Ищем файл build-iso.sh во всех папках и запускаем его
+          SCRIPT_PATH=$(find . -name "build-iso.sh" | head -n 1)
+          echo "Найден скрипт по пути: $SCRIPT_PATH"
+          sudo bash "$SCRIPT_PATH"
+      - uses: actions/upload-artifact@v4
         with:
           name: tickwork-iso
-          path: aios/*.iso
+          path: "**/*.iso" # Ищем ISO-файл во всех подпапках
